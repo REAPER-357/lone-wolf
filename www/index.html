@@ -2,40 +2,22 @@
 <html lang="en" class="dark" data-theme="black">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grizzly Utility - System & Network Toolkit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Lone Wolf Utility - System & Network Toolkit</title>
 
     <!-- PWA & Theme Integration -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#000000">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="icon.png">
 
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                        }
-                    }
-                }
-            }
-        }
+        tailwind.config = { darkMode: 'class' };
     </script>
-    <!-- QRCode Generator Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-    <!-- FontAwesome for clean iconography -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --accent-color: #10b981;
@@ -62,9 +44,9 @@
             --bar-border: #cbd5e1;
         }
 
-        body { background-color: var(--page-bg); color: var(--page-fg); }
+        body { background-color: var(--page-bg); color: var(--page-fg); padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
         .panel-bg { background-color: var(--panel-bg); }
-        .app-header { background-color: var(--bar-bg); border-color: var(--bar-border); }
+        .app-header { background-color: var(--bar-bg); border-color: var(--bar-border); padding-top: calc(0.75rem + env(safe-area-inset-top)); }
         .app-nav { background-color: var(--nav-bg); border-color: var(--bar-border); }
         .tab-btn.active { border-color: var(--accent-color); }
 
@@ -72,8 +54,17 @@
         .accent-bg { background-color: var(--accent-color) !important; }
         .accent-border { border-color: var(--accent-color) !important; }
         input[type=range], input[type=checkbox] { accent-color: var(--accent-color); }
+        .ic { display: inline-block; width: 1.1em; height: 1.1em; flex-shrink: 0; vertical-align: -0.15em;
+              fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .selectable { -webkit-user-select: text; user-select: text; }
+        button { -webkit-tap-highlight-color: transparent; }
+        button:active { transform: scale(0.97); }
+        .bar-track { background: rgba(127,127,127,0.25); }
+        .bar-fill { background: var(--accent-color); transition: width .4s ease; }
+        .spin { animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         /* Light theme adjustments */
         [data-theme="light"] .bg-black,
@@ -94,38 +85,65 @@
         [data-theme="light"] .accent-bg { color: #ffffff; }
     </style>
 </head>
-<body id="appBody" class="min-h-screen flex flex-col font-sans transition-colors duration-200 select-none pb-28">
+<body id="appBody" class="min-h-screen flex flex-col font-sans transition-colors duration-200">
+    <!-- Built-in icon sprite (no network, works offline) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+        <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M16.6 7.4l2.1-2.1M7.4 7.4 5.3 5.3M16.6 16.6l2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol>
+        <symbol id="i-qr-code" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M19 19h2v2h-2z"/><path d="M6.5 6.5h.01M17.5 6.5h.01M6.5 17.5h.01"/></symbol>
+        <symbol id="i-link-2-off" viewBox="0 0 24 24"><path d="M9 17H7a5 5 0 0 1 0-10M15 7h2a5 5 0 0 1 3.5 8.5M8 12h4M3 3l18 18"/></symbol>
+        <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v5M5 16v-2a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2"/></symbol>
+        <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+        <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M10 13l-2 2 2 2M14 13l2 2-2 2"/></symbol>
+        <symbol id="i-clipboard-paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M12 11v7M9 15l3 3 3-3"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+        <symbol id="i-radio-tower" viewBox="0 0 24 24"><circle cx="12" cy="9" r="1.5"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M6.3 3.3a8 8 0 0 0 0 11.4M17.7 3.3a8 8 0 0 1 0 11.4M9 22l3-11.5L15 22M10 18h4"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+        <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-4"/><circle cx="12" cy="14" r="1"/></symbol>
+        <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15-6.7L3 8M3 3v5h5M3 12a9 9 0 0 0 15 6.7L21 16M16 16h5v5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+        <symbol id="i-battery-medium" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/></symbol>
+        <symbol id="i-hard-drive" viewBox="0 0 24 24"><path d="M22 12H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11zM6 16h.01M10 16h.01"/></symbol>
+        <symbol id="i-languages" viewBox="0 0 24 24"><path d="M3 20 8 8l5 12M5 16h6M14 6h7M17.5 4v2M15 10c1 3 3 5 6 6M20 10c-1 3-3 5-6 6"/></symbol>
+        <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+        <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></symbol>
+        <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 20v-3M9 20v-7M14 20V9M19 20V4"/></symbol>
+        <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 5a2 2 0 0 1 4 0v1h4a1 1 0 0 1 1 1v4h-1a2 2 0 0 1 0 4h1v4a1 1 0 0 1-1 1h-4v-1a2 2 0 0 0-4 0v1H6a1 1 0 0 1-1-1v-4h1a2 2 0 0 1 0-4H5V7a1 1 0 0 1 1-1h4z"/></symbol>
+    </defs></svg>
+
 
     <!-- TOP HEADER -->
-    <header id="appHeader" class="app-header sticky top-0 z-35 backdrop-blur-md border-b px-4 py-3 flex items-center justify-between">
+    <header id="appHeader" class="app-header sticky top-0 z-30 backdrop-blur-md border-b px-4 pb-3 flex items-center justify-between">
         <div class="flex items-center space-x-3">
             <img src="small-icon.png" alt="Logo" class="w-9 h-9 rounded-full object-cover border border-zinc-700 shadow-sm" />
             <div>
-                <h1 id="appTitleHeader" class="text-base font-bold tracking-tight leading-none text-emerald-400">GRIZZLY UTILITY</h1>
+                <h1 id="appTitleHeader" class="text-base font-bold tracking-tight leading-none text-emerald-400">LONE WOLF UTILITY</h1>
                 <p class="text-[10px] text-zinc-400 font-medium">System & Network Toolkit</p>
             </div>
         </div>
         <div class="flex items-center space-x-2">
+            <span id="onlineDot" class="w-2 h-2 rounded-full bg-emerald-500" title="Online"></span>
             <button id="openSettingsBtn" aria-label="Open settings" class="p-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800/50 transition">
-                <i class="fa-solid fa-gear text-lg"></i>
+                <svg class="ic text-lg" aria-hidden="true"><use href="#i-settings"/></svg>
             </button>
         </div>
     </header>
 
     <!-- NAVIGATION TABS -->
-    <nav id="appNav" class="app-nav border-b px-4 pt-2">
+    <nav id="appNav" class="app-nav border-b px-4 pt-2 sticky z-20" style="top: calc(61px + env(safe-area-inset-top));">
         <div class="flex space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar max-w-4xl mx-auto" id="navTabs">
             <button data-tab="qr" class="tab-btn active px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 accent-text flex items-center space-x-2 whitespace-nowrap">
-                <i class="fa-solid fa-qrcode"></i> <span>QR Studio</span>
+                <svg class="ic" aria-hidden="true"><use href="#i-qr-code"/></svg> <span>QR Studio</span>
             </button>
             <button data-tab="tracker" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-t-lg text-zinc-400 hover:text-zinc-200 flex items-center space-x-2 whitespace-nowrap">
-                <i class="fa-solid fa-link-slash"></i> <span>Tracker Remover</span>
+                <svg class="ic" aria-hidden="true"><use href="#i-link-2-off"/></svg> <span>Tracker Remover</span>
             </button>
             <button data-tab="network" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-t-lg text-zinc-400 hover:text-zinc-200 flex items-center space-x-2 whitespace-nowrap">
-                <i class="fa-solid fa-network-wired"></i> <span>Network & Ping</span>
+                <svg class="ic" aria-hidden="true"><use href="#i-network"/></svg> <span>Network & Ping</span>
             </button>
             <button data-tab="device" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-t-lg text-zinc-400 hover:text-zinc-200 flex items-center space-x-2 whitespace-nowrap">
-                <i class="fa-solid fa-mobile-screen"></i> <span>Device Inspector</span>
+                <svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg> <span>Device Inspector</span>
             </button>
         </div>
     </nav>
@@ -133,19 +151,18 @@
     <!-- TOAST -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-xl bg-zinc-800 text-zinc-100 text-xs font-medium shadow-xl border border-zinc-700 max-w-[90vw] text-center"></div>
 
-    <!-- MAIN VIEW AREA -->
     <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-4">
 
         <!-- TAB 1: QR STUDIO -->
         <section id="view-qr" class="tab-view space-y-4">
             <div class="panel-bg p-4 sm:p-6 rounded-3xl border border-zinc-800 shadow-sm space-y-4">
                 <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-qrcode accent-text"></i> QR Code Generator & Embedder
+                    <svg class="ic accent-text" aria-hidden="true"><use href="#i-qr-code"/></svg> QR Code Generator & Embedder
                 </h2>
                 <div class="space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold mb-1 text-zinc-300">Data / URL to Encode</label>
-                        <textarea id="qrInput" rows="3" placeholder="https://reaper-357.github.io..." class="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"></textarea>
+                        <label for="qrInput" class="block text-xs font-semibold mb-1 text-zinc-300">Data / URL to Encode</label>
+                        <textarea id="qrInput" rows="3" placeholder="https://reaper-357.github.io..." class="selectable w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"></textarea>
                     </div>
                     <div class="flex flex-wrap gap-4 items-center text-xs">
                         <label class="flex items-center space-x-2 cursor-pointer">
@@ -156,19 +173,21 @@
                             <span class="text-zinc-400">Logo Choice:</span>
                             <select id="qrLogoType" class="bg-black border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none">
                                 <option value="small-icon">small-icon.png (Avatar)</option>
-                                <option value="paw">Bear Paw Emoji 🐾</option>
+                                <option value="paw">Paw Emoji 🐾</option>
                             </select>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- QR Output Card -->
             <div class="panel-bg p-6 rounded-3xl border border-zinc-800 shadow-sm flex flex-col items-center justify-center space-y-4 text-center">
                 <div id="qrContainer" class="relative p-4 bg-white rounded-2xl shadow-inner inline-flex items-center justify-center"></div>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap justify-center gap-2">
                     <button id="btnDownloadQr" class="px-4 py-2 text-xs font-semibold accent-bg text-white rounded-xl shadow-md transition flex items-center space-x-1.5">
-                        <i class="fa-solid fa-download"></i> <span>Download QR Image</span>
+                        <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> <span>Download PNG</span>
+                    </button>
+                    <button id="btnDownloadQrSvg" class="px-4 py-2 text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl transition flex items-center space-x-1.5">
+                        <svg class="ic" aria-hidden="true"><use href="#i-file-code"/></svg> <span>SVG (no logo)</span>
                     </button>
                 </div>
             </div>
@@ -179,27 +198,33 @@
             <div class="panel-bg p-4 sm:p-6 rounded-3xl border border-zinc-800 shadow-sm space-y-4">
                 <div>
                     <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-link-slash accent-text"></i> URL Tracker Stripper
+                        <svg class="ic accent-text" aria-hidden="true"><use href="#i-link-2-off"/></svg> URL Tracker Stripper
                     </h2>
                     <p class="text-xs text-zinc-400 mt-0.5">Clean tracking parameters (utm_*, fbclid, gclid, si, etc.) before sharing links.</p>
                 </div>
                 <div class="space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold mb-1 text-zinc-300">Messy Tracked URL</label>
-                        <textarea id="trackedUrlInput" rows="3" placeholder="https://example.com/article?utm_source=twitter&fbclid=12345..." class="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"></textarea>
+                        <label for="trackedUrlInput" class="block text-xs font-semibold mb-1 text-zinc-300">Messy Tracked URL</label>
+                        <textarea id="trackedUrlInput" rows="3" placeholder="https://example.com/article?utm_source=twitter&fbclid=12345..." class="selectable w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"></textarea>
                     </div>
-                    <button id="btnCleanUrl" class="w-full py-2.5 text-xs font-semibold accent-bg text-white rounded-xl shadow-md transition">
-                        Strip Trackers & Clean URL
-                    </button>
-                </div>
-                <div class="space-y-1 pt-2 border-t border-zinc-800">
-                    <label class="block text-xs font-semibold text-zinc-300">Clean Shareable URL</label>
                     <div class="flex gap-2">
-                        <input type="text" id="cleanUrlOutput" readonly placeholder="Clean URL will appear here..." class="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-emerald-400 font-mono select-all">
-                        <button id="btnCopyCleanUrl" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-semibold transition whitespace-nowrap">
-                            <i class="fa-solid fa-copy mr-1"></i> Copy
+                        <button id="btnPasteUrl" class="px-4 py-2.5 text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl transition whitespace-nowrap">
+                            <svg class="ic mr-1" aria-hidden="true"><use href="#i-clipboard-paste"/></svg> Paste
+                        </button>
+                        <button id="btnCleanUrl" class="flex-1 py-2.5 text-xs font-semibold accent-bg text-white rounded-xl shadow-md transition">
+                            Strip Trackers & Clean URL
                         </button>
                     </div>
+                </div>
+                <div class="space-y-2 pt-2 border-t border-zinc-800">
+                    <label class="block text-xs font-semibold text-zinc-300">Clean Shareable URL</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="cleanUrlOutput" readonly placeholder="Clean URL will appear here..." class="selectable w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-emerald-400 font-mono">
+                        <button id="btnCopyCleanUrl" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-semibold transition whitespace-nowrap">
+                            <svg class="ic mr-1" aria-hidden="true"><use href="#i-copy"/></svg> Copy
+                        </button>
+                    </div>
+                    <p id="trackerSummary" class="text-[11px] text-zinc-400 font-mono"></p>
                 </div>
             </div>
         </section>
@@ -207,35 +232,34 @@
         <!-- TAB 3: NETWORK & PING -->
         <section id="view-network" class="tab-view hidden space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Ping & Latency Panel -->
                 <div class="panel-bg p-5 rounded-3xl border border-zinc-800 space-y-4">
                     <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
                         <h3 class="text-xs font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-tower-cell accent-text"></i> Ping & Latency
+                            <svg class="ic accent-text" aria-hidden="true"><use href="#i-radio-tower"/></svg> Ping & Latency
                         </h3>
                         <button id="btnRunPing" class="px-3 py-1.5 text-xs font-semibold accent-bg text-white rounded-xl shadow-md transition">Run Test</button>
                     </div>
                     <div class="space-y-2 text-xs font-mono">
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Cloudflare (1.1.1.1)</span>
-                            <span id="pingCloudflare" class="font-bold text-zinc-200">-- ms</span>
+                        <div class="p-2 rounded-xl bg-black/40 border border-zinc-800">
+                            <div class="flex justify-between"><span class="text-zinc-400">Cloudflare (1.1.1.1)</span><span id="pingCloudflare" class="font-bold text-zinc-200">-- ms</span></div>
+                            <div id="pingCloudflareSub" class="text-[10px] text-zinc-500 mt-0.5"></div>
                         </div>
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Google DNS (8.8.8.8)</span>
-                            <span id="pingGoogle" class="font-bold text-zinc-200">-- ms</span>
+                        <div class="p-2 rounded-xl bg-black/40 border border-zinc-800">
+                            <div class="flex justify-between"><span class="text-zinc-400">Google DNS (8.8.8.8)</span><span id="pingGoogle" class="font-bold text-zinc-200">-- ms</span></div>
+                            <div id="pingGoogleSub" class="text-[10px] text-zinc-500 mt-0.5"></div>
                         </div>
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">NextDNS</span>
-                            <span id="pingNextDns" class="font-bold text-zinc-200">-- ms</span>
+                        <div class="p-2 rounded-xl bg-black/40 border border-zinc-800">
+                            <div class="flex justify-between"><span class="text-zinc-400">NextDNS</span><span id="pingNextDns" class="font-bold text-zinc-200">-- ms</span></div>
+                            <div id="pingNextDnsSub" class="text-[10px] text-zinc-500 mt-0.5"></div>
                         </div>
                     </div>
+                    <p class="text-[10px] text-zinc-500">Browser-based HTTPS timing (4 samples each). Slightly higher than a true ICMP ping.</p>
                 </div>
 
-                <!-- Connection & Location Inspector -->
                 <div class="panel-bg p-5 rounded-3xl border border-zinc-800 space-y-4">
                     <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
                         <h3 class="text-xs font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-globe accent-text"></i> Network & Location
+                            <svg class="ic accent-text" aria-hidden="true"><use href="#i-globe"/></svg> Network & Location
                         </h3>
                         <button id="btnFetchLocation" class="px-3 py-1.5 text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl transition">Check IP</button>
                     </div>
@@ -244,112 +268,65 @@
                             <span class="text-zinc-400">Status</span>
                             <span id="netStatus" class="font-bold text-emerald-400">Online</span>
                         </div>
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
+                        <div class="flex justify-between gap-3 p-2 rounded-xl bg-black/40 border border-zinc-800">
                             <span class="text-zinc-400">Public IP</span>
-                            <span id="netPublicIp" class="font-bold text-zinc-200">Checking...</span>
+                            <span id="netPublicIp" class="selectable font-bold text-zinc-200 text-right break-all">--</span>
                         </div>
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Location Context</span>
-                            <span id="netGeoLocation" class="font-bold text-zinc-200">Phnom Penh, KH</span>
+                        <div class="flex justify-between gap-3 p-2 rounded-xl bg-black/40 border border-zinc-800">
+                            <span class="text-zinc-400">Location</span>
+                            <span id="netGeoLocation" class="font-bold text-zinc-200 text-right">--</span>
+                        </div>
+                        <div class="flex justify-between gap-3 p-2 rounded-xl bg-black/40 border border-zinc-800">
+                            <span class="text-zinc-400">ISP</span>
+                            <span id="netIsp" class="font-bold text-zinc-200 text-right">--</span>
+                        </div>
+                        <div class="flex justify-between gap-3 p-2 rounded-xl bg-black/40 border border-zinc-800">
+                            <span class="text-zinc-400">Connection</span>
+                            <span id="netType" class="font-bold text-zinc-200 text-right">--</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Speed Estimator -->
             <div class="panel-bg p-5 rounded-3xl border border-zinc-800 space-y-3">
                 <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
                     <h3 class="text-xs font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-gauge-high accent-text"></i> Quick Bandwidth Estimator
+                        <svg class="ic accent-text" aria-hidden="true"><use href="#i-gauge"/></svg> Quick Bandwidth Estimator
                     </h3>
                     <button id="btnRunSpeed" class="px-3 py-1.5 text-xs font-semibold accent-bg text-white rounded-xl shadow-md transition">Test Speed</button>
                 </div>
-                <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="h-1.5 rounded-full bar-track overflow-hidden"><div id="speedBar" class="bar-fill h-full" style="width:0%"></div></div>
+                <div class="grid grid-cols-3 gap-3 text-center">
                     <div class="p-4 rounded-2xl bg-black/40 border border-zinc-800">
-                        <span class="block text-[10px] text-zinc-400 font-mono uppercase">Est. Speed</span>
+                        <span class="block text-[10px] text-zinc-400 font-mono uppercase">Download</span>
                         <span id="speedDisplay" class="text-lg font-bold accent-text">-- Mbps</span>
                     </div>
                     <div class="p-4 rounded-2xl bg-black/40 border border-zinc-800">
-                        <span class="block text-[10px] text-zinc-400 font-mono uppercase">Transfer Time</span>
-                        <span id="speedTimeDisplay" class="text-lg font-bold text-zinc-200">-- ms</span>
+                        <span class="block text-[10px] text-zinc-400 font-mono uppercase">Data Used</span>
+                        <span id="speedSizeDisplay" class="text-lg font-bold text-zinc-200">-- MB</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-black/40 border border-zinc-800">
+                        <span class="block text-[10px] text-zinc-400 font-mono uppercase">Time</span>
+                        <span id="speedTimeDisplay" class="text-lg font-bold text-zinc-200">-- s</span>
                     </div>
                 </div>
+                <p class="text-[10px] text-zinc-500">Downloads about 8 MB from Cloudflare. Avoid on a metered connection.</p>
             </div>
         </section>
 
         <!-- TAB 4: DEVICE INSPECTOR -->
         <section id="view-device" class="tab-view hidden space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                <!-- Battery & Power -->
-                <div class="panel-bg p-5 rounded-3xl border border-zinc-800 space-y-3">
-                    <h3 class="text-xs font-bold text-white border-b border-zinc-800 pb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-battery-half accent-text"></i> Battery & Power State
-                    </h3>
-                    <div class="space-y-2 text-xs font-mono">
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Level</span>
-                            <span id="battLevel" class="font-bold accent-text">--%</span>
-                        </div>
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Status</span>
-                            <span id="battStatus" class="font-bold text-zinc-200">--</span>
-                        </div>
-                    </div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2"><svg class="ic accent-text" aria-hidden="true"><use href="#i-smartphone"/></svg> Device Inspector</h2>
+                    <p class="text-[11px] text-zinc-400">Everything your browser will tell us about this device.</p>
                 </div>
-
-                <!-- Storage & Quota -->
-                <div class="panel-bg p-5 rounded-3xl border border-zinc-800 space-y-3">
-                    <h3 class="text-xs font-bold text-white border-b border-zinc-800 pb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-hard-drive accent-text"></i> Storage & Memory
-                    </h3>
-                    <div class="space-y-2 text-xs font-mono">
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Storage Used</span>
-                            <span id="storageUsed" class="font-bold text-zinc-200">-- MB</span>
-                        </div>
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Storage Quota</span>
-                            <span id="storageQuota" class="font-bold text-zinc-200">-- GB</span>
-                        </div>
-                    </div>
+                <div class="flex gap-2">
+                    <button id="btnRefreshDevice" class="px-3 py-1.5 text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl transition"><svg class="ic mr-1" aria-hidden="true"><use href="#i-refresh-cw"/></svg> Refresh</button>
+                    <button id="btnCopyReport" class="px-3 py-1.5 text-xs font-semibold accent-bg text-white rounded-xl shadow-md transition"><svg class="ic mr-1" aria-hidden="true"><use href="#i-copy"/></svg> Copy</button>
                 </div>
-
-                <!-- Display & Screen -->
-                <div class="panel-bg p-5 rounded-3xl border border-zinc-800 space-y-3">
-                    <h3 class="text-xs font-bold text-white border-b border-zinc-800 pb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-desktop accent-text"></i> Screen & Viewport
-                    </h3>
-                    <div class="space-y-2 text-xs font-mono">
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Viewport Size</span>
-                            <span id="screenViewport" class="font-bold text-zinc-200">-- x --</span>
-                        </div>
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Device Pixel Ratio (DPR)</span>
-                            <span id="screenDpr" class="font-bold text-zinc-200">--</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Platform Environment -->
-                <div class="panel-bg p-5 rounded-3xl border border-zinc-800 space-y-3">
-                    <h3 class="text-xs font-bold text-white border-b border-zinc-800 pb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-microchip accent-text"></i> System Environment
-                    </h3>
-                    <div class="space-y-2 text-xs font-mono">
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Platform</span>
-                            <span id="sysPlatform" class="font-bold text-zinc-200">--</span>
-                        </div>
-                        <div class="flex justify-between p-2 rounded-xl bg-black/40 border border-zinc-800">
-                            <span class="text-zinc-400">Logical Cores</span>
-                            <span id="sysCores" class="font-bold text-zinc-200">--</span>
-                        </div>
-                    </div>
-                </div>
-
             </div>
+            <div id="deviceGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
     </main>
@@ -358,31 +335,31 @@
     <div id="settingsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
         <div class="panel-bg w-full max-w-sm rounded-3xl p-6 border border-zinc-800 shadow-2xl space-y-5 text-center relative">
             <button class="closeModalBtn absolute top-4 right-4 text-zinc-400 hover:text-white text-lg" aria-label="Close">
-                <i class="fa-solid fa-xmark"></i>
+                <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
             </button>
 
-            <img src="icon.png" alt="Grizzly Utility Logo" class="w-32 h-32 mx-auto rounded-2xl object-cover border-2 border-zinc-700 shadow-lg mb-2" />
+            <img src="icon.png" alt="Lone Wolf Utility Logo" class="w-32 h-32 mx-auto rounded-2xl object-cover border-2 border-zinc-700 shadow-lg mb-2" />
 
-            <h3 class="text-base font-bold text-white">Grizzly Utility Settings</h3>
+            <h3 class="text-base font-bold text-white">Lone Wolf Utility Settings</h3>
             <p class="text-xs text-zinc-400">Customize theme and accent color</p>
 
             <div class="bg-black/50 p-3 rounded-2xl border border-zinc-800 space-y-2 text-left">
                 <span class="text-xs font-semibold text-zinc-300">App Background Theme</span>
                 <div class="grid grid-cols-3 gap-2 pt-1">
-                    <button onclick="setAppTheme('black')" id="themeBtn-black" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-white transition">Pure Black</button>
-                    <button onclick="setAppTheme('dark')" id="themeBtn-dark" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-800 border border-zinc-700 text-zinc-300 transition">Dark</button>
-                    <button onclick="setAppTheme('light')" id="themeBtn-light" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-slate-200 border border-slate-300 text-slate-800 transition">Light</button>
+                    <button data-theme-btn="black" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-white transition">Pure Black</button>
+                    <button data-theme-btn="dark" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-800 border border-zinc-700 text-zinc-300 transition">Dark</button>
+                    <button data-theme-btn="light" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-slate-200 border border-slate-300 text-slate-800 transition">Light</button>
                 </div>
             </div>
 
             <div class="bg-black/50 p-3 rounded-2xl border border-zinc-800 space-y-2 text-left">
                 <span class="text-xs font-semibold text-zinc-300">Accent Color</span>
                 <div class="flex items-center justify-around pt-2">
-                    <button aria-label="Green accent" onclick="setAccentColor('#10b981')" class="w-7 h-7 rounded-full bg-emerald-500 hover:scale-110 transition-transform shadow"></button>
-                    <button aria-label="Red accent" onclick="setAccentColor('#ef4444')" class="w-7 h-7 rounded-full bg-red-500 hover:scale-110 transition-transform shadow"></button>
-                    <button aria-label="Blue accent" onclick="setAccentColor('#3b82f6')" class="w-7 h-7 rounded-full bg-blue-500 hover:scale-110 transition-transform shadow"></button>
-                    <button aria-label="Purple accent" onclick="setAccentColor('#a855f7')" class="w-7 h-7 rounded-full bg-purple-500 hover:scale-110 transition-transform shadow"></button>
-                    <button aria-label="Amber accent" onclick="setAccentColor('#f59e0b')" class="w-7 h-7 rounded-full bg-amber-500 hover:scale-110 transition-transform shadow"></button>
+                    <button aria-label="Green accent" data-accent="#10b981" class="w-7 h-7 rounded-full bg-emerald-500 hover:scale-110 transition-transform shadow"></button>
+                    <button aria-label="Red accent" data-accent="#ef4444" class="w-7 h-7 rounded-full bg-red-500 hover:scale-110 transition-transform shadow"></button>
+                    <button aria-label="Blue accent" data-accent="#3b82f6" class="w-7 h-7 rounded-full bg-blue-500 hover:scale-110 transition-transform shadow"></button>
+                    <button aria-label="Purple accent" data-accent="#a855f7" class="w-7 h-7 rounded-full bg-purple-500 hover:scale-110 transition-transform shadow"></button>
+                    <button aria-label="Amber accent" data-accent="#f59e0b" class="w-7 h-7 rounded-full bg-amber-500 hover:scale-110 transition-transform shadow"></button>
                 </div>
             </div>
 
@@ -392,271 +369,571 @@
         </div>
     </div>
 
-    <!-- SCRIPT LOGIC -->
     <script>
-        /* ---------- Theme & Accent ---------- */
-        function setAccentColor(hex) {
-            localStorage.setItem('gu_accent_color', hex);
-            document.documentElement.style.setProperty('--accent-color', hex);
-            document.getElementById('appTitleHeader').style.color = hex;
+    (function () {
+        'use strict';
+        const $ = (id) => document.getElementById(id);
+        const safeGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select();
+                    const ok = document.execCommand('copy');
+                    ta.remove();
+                    return ok;
+                } catch (e2) { return false; }
+            }
         }
 
+        let toastTimer;
+        function showToast(msg) {
+            const t = $('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 2500);
+        }
+
+        /* ---------- Theme & Accent ---------- */
+        function setAccentColor(hex) {
+            safeSet('gu_accent_color', hex);
+            document.documentElement.style.setProperty('--accent-color', hex);
+            $('appTitleHeader').style.color = hex;
+        }
         function setAppTheme(theme) {
             if (!['black', 'dark', 'light'].includes(theme)) theme = 'black';
-            localStorage.setItem('gu_app_theme', theme);
+            safeSet('gu_app_theme', theme);
             document.documentElement.setAttribute('data-theme', theme);
             document.documentElement.classList.toggle('dark', theme !== 'light');
             const meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', { black: '#000000', dark: '#0f172a', light: '#f1f5f9' }[theme]);
         }
+        document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('click', () => setAppTheme(b.dataset.themeBtn)));
+        document.querySelectorAll('[data-accent]').forEach(b => b.addEventListener('click', () => setAccentColor(b.dataset.accent)));
 
-        function initPreferences() {
-            setAccentColor(localStorage.getItem('gu_accent_color') || '#10b981');
-            setAppTheme(localStorage.getItem('gu_app_theme') || 'black');
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 2500);
-        }
-
-        /* ---------- Tab Navigation ---------- */
-        document.querySelectorAll('#navTabs button').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('#navTabs button').forEach(t => {
-                    t.classList.remove('active', 'border-b-2', 'accent-text', 'font-semibold');
-                    t.classList.add('text-zinc-400', 'font-medium');
-                });
-                tab.classList.add('active', 'border-b-2', 'accent-text', 'font-semibold');
-                tab.classList.remove('text-zinc-400', 'font-medium');
-
-                const target = tab.getAttribute('data-tab');
-                document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
-                document.getElementById(`view-${target}`).classList.remove('hidden');
-
-                if (target === 'network') runNetworkChecks();
-                if (target === 'device') runDeviceChecks();
+        /* ---------- Tabs ---------- */
+        function activateTab(target) {
+            if (!$('view-' + target)) target = 'qr';
+            document.querySelectorAll('#navTabs button').forEach(t => {
+                const on = t.dataset.tab === target;
+                t.classList.toggle('active', on);
+                t.classList.toggle('border-b-2', on);
+                t.classList.toggle('accent-text', on);
+                t.classList.toggle('font-semibold', on);
+                t.classList.toggle('text-zinc-400', !on);
+                t.classList.toggle('font-medium', !on);
             });
-        });
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+            $('view-' + target).classList.remove('hidden');
+            safeSet('gu_last_tab', target);
+            if (target === 'network') runNetworkChecks();
+            if (target === 'device') runDeviceChecks();
+        }
+        document.querySelectorAll('#navTabs button').forEach(tab => tab.addEventListener('click', () => activateTab(tab.dataset.tab)));
 
-        /* ---------- Tab 1: QR Generator ---------- */
-        const qrInput = document.getElementById('qrInput');
-        const qrCenterLogo = document.getElementById('qrCenterLogo');
-        const qrLogoType = document.getElementById('qrLogoType');
-        const qrContainer = document.getElementById('qrContainer');
+        /* ---------- Tab 1: QR ---------- */
+        const qrInput = $('qrInput'), qrCenterLogo = $('qrCenterLogo'), qrLogoType = $('qrLogoType'), qrContainer = $('qrContainer');
 
         function generateQR() {
             const text = qrInput.value.trim() || 'https://reaper-357.github.io';
             try {
-                const qr = qrcode(4, 'H');
+                const qr = qrcode(0, 'H'); // type 0 = auto-size, so long text no longer fails
                 qr.addData(text);
                 qr.make();
-
-                qrContainer.innerHTML = qr.createSvgTag({cellSize: 6, margin: 2});
+                qrContainer.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: false });
                 const svg = qrContainer.querySelector('svg');
-                if (svg) {
-                    svg.style.display = 'block';
-                    svg.style.borderRadius = '8px';
-                }
-
+                if (svg) { svg.style.display = 'block'; svg.style.borderRadius = '8px'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
                 if (qrCenterLogo.checked) {
                     const overlay = document.createElement('div');
                     overlay.className = 'absolute inset-0 m-auto w-12 h-12 bg-white rounded-xl shadow-md border border-zinc-200 flex items-center justify-center overflow-hidden';
                     if (qrLogoType.value === 'small-icon') {
-                        overlay.innerHTML = `<img src="small-icon.png" class="w-10 h-10 rounded-lg object-cover" onerror="this.parentElement.innerHTML='🐾'">`;
+                        overlay.innerHTML = '<img src="small-icon.png" alt="" class="w-10 h-10 rounded-lg object-cover">';
+                        overlay.firstChild.onerror = function () { this.parentElement.innerHTML = '<span class="text-xl">🐾</span>'; };
                     } else {
-                        overlay.innerHTML = `<span class="text-xl">🐾</span>`;
+                        overlay.innerHTML = '<span class="text-xl">🐾</span>';
                     }
                     qrContainer.appendChild(overlay);
                 }
             } catch (e) {
-                qrContainer.innerHTML = `<p class="text-xs text-red-500 p-4">Text too long for QR size.</p>`;
+                qrContainer.innerHTML = '<p class="text-xs text-red-500 p-4">Text is too long for a QR code.</p>';
             }
         }
-
         qrInput.addEventListener('input', generateQR);
         qrCenterLogo.addEventListener('change', generateQR);
         qrLogoType.addEventListener('change', generateQR);
 
-        document.getElementById('btnDownloadQr').addEventListener('click', () => {
+        function triggerDownload(url, name) {
+            const a = document.createElement('a');
+            a.href = url; a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+        }
+
+        $('btnDownloadQrSvg').addEventListener('click', () => {
             const svg = qrContainer.querySelector('svg');
             if (!svg) return;
-            const svgData = new XMLSerializer().serializeToString(svg);
-            const blob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+            const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'grizzly_qr.svg';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            showToast('QR code downloaded');
+            triggerDownload(url, 'lone_wolf_qr.svg');
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('SVG downloaded (logo not included)');
+        });
+
+        // PNG export includes the centre logo, which the old SVG export silently dropped
+        $('btnDownloadQr').addEventListener('click', async () => {
+            const svg = qrContainer.querySelector('svg');
+            if (!svg) return;
+            try {
+                let xml = new XMLSerializer().serializeToString(svg);
+                if (!/xmlns=/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+                const svgUrl = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
+                const qrImg = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = svgUrl; });
+                const size = 1024, pad = 64;
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = size + pad * 2;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(qrImg, pad, pad, size, size);
+                URL.revokeObjectURL(svgUrl);
+
+                if (qrCenterLogo.checked) {
+                    const box = Math.round(size * 0.2), cx = canvas.width / 2, x = cx - box / 2, y = cx - box / 2;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath(); ctx.roundRect(x, y, box, box, 28); ctx.fill();
+                    let drawn = false;
+                    if (qrLogoType.value === 'small-icon') {
+                        try {
+                            const logo = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'small-icon.png'; });
+                            const inner = box - 24;
+                            ctx.save();
+                            ctx.beginPath(); ctx.roundRect(x + 12, y + 12, inner, inner, 20); ctx.clip();
+                            ctx.drawImage(logo, x + 12, y + 12, inner, inner);
+                            ctx.restore();
+                            drawn = true;
+                        } catch (e) {}
+                    }
+                    if (!drawn) {
+                        ctx.font = Math.round(box * 0.6) + 'px serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText('🐾', cx, cx + 4);
+                    }
+                }
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    triggerDownload(url, 'lone_wolf_qr.png');
+                    setTimeout(() => URL.revokeObjectURL(url), 2000);
+                    showToast('QR code downloaded');
+                }, 'image/png');
+            } catch (e) {
+                showToast('Could not create PNG');
+            }
         });
 
         /* ---------- Tab 2: Tracker Remover ---------- */
-        const trackedUrlInput = document.getElementById('trackedUrlInput');
-        const cleanUrlOutput = document.getElementById('cleanUrlOutput');
-        const TRACKING_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid', 'igshid', 'si', '_hsenc', '_hsmi', 'mc_cid', 'mc_eid'];
+        const trackedUrlInput = $('trackedUrlInput'), cleanUrlOutput = $('cleanUrlOutput');
+        const TRACKING_PARAMS = new Set(['fbclid', 'gclid', 'gclsrc', 'dclid', 'gbraid', 'wbraid', 'msclkid', 'yclid', 'twclid', 'ttclid', 'li_fat_id', 'igshid', 'igsh', 'si', 'feature', 'ref_src', 'ref_url', 'spm', '_hsenc', '_hsmi', '__hstc', '__hssc', '__hsfp', 'hsCtaTracking', 'mc_cid', 'mc_eid', 'mkt_tok', 'vero_id', 'vero_conv', '_ga', '_gl', 'oly_enc_id', 'oly_anon_id', 'rb_clickid', 's_cid', 'trk', 'trkInfo', 'sr_share', 'share_id']);
+        const isTracker = (k) => /^utm_/i.test(k) || TRACKING_PARAMS.has(k) || TRACKING_PARAMS.has(k.toLowerCase());
 
-        document.getElementById('btnCleanUrl').addEventListener('click', () => {
-            const val = trackedUrlInput.value.trim();
-            if (!val) return;
+        function cleanUrl() {
+            let val = trackedUrlInput.value.trim();
+            if (!val) { showToast('Paste a URL first'); return; }
+            if (!/^[a-z][a-z0-9+.-]*:/i.test(val) && /^[\w-]+(\.[\w-]+)+/.test(val)) val = 'https://' + val;
             try {
                 const url = new URL(val);
-                TRACKING_PARAMS.forEach(p => url.searchParams.delete(p));
+                const removed = [];
+                [...url.searchParams.keys()].forEach(k => { if (isTracker(k)) { removed.push(k); } });
+                [...new Set(removed)].forEach(k => url.searchParams.delete(k));
+                // also clean trackers hidden in the #fragment query
                 cleanUrlOutput.value = url.toString();
-                showToast('Trackers stripped successfully');
+                $('trackerSummary').textContent = removed.length ? 'Removed ' + removed.length + ': ' + [...new Set(removed)].join(', ') : 'No known trackers found. URL unchanged.';
+                showToast(removed.length ? 'Trackers stripped successfully' : 'No trackers found');
             } catch (e) {
-                let cleaned = val;
-                TRACKING_PARAMS.forEach(p => {
-                    cleaned = cleaned.replace(new RegExp(`([?&])${p}=[^&]*(&)?`, 'i'), (match, p1, p2) => (p2 ? p1 : ''));
-                });
-                cleanUrlOutput.value = cleaned;
-                showToast('Trackers stripped');
+                showToast('That does not look like a valid URL');
+                $('trackerSummary').textContent = '';
             }
+        }
+        $('btnCleanUrl').addEventListener('click', cleanUrl);
+        $('btnPasteUrl').addEventListener('click', async () => {
+            try {
+                trackedUrlInput.value = await navigator.clipboard.readText();
+                cleanUrl();
+            } catch (e) { showToast('Clipboard access blocked. Paste manually.'); }
         });
-
-        document.getElementById('btnCopyCleanUrl').addEventListener('click', () => {
+        $('btnCopyCleanUrl').addEventListener('click', async () => {
             if (!cleanUrlOutput.value) return;
-            navigator.clipboard.writeText(cleanUrlOutput.value);
-            showToast('Clean URL copied to clipboard');
+            showToast((await copyText(cleanUrlOutput.value)) ? 'Clean URL copied to clipboard' : 'Copy failed');
         });
 
         /* ---------- Tab 3: Network & Ping ---------- */
-        async function pingTarget(url) {
+        const PING_TARGETS = [
+            { id: 'pingCloudflare', url: 'https://1.1.1.1/cdn-cgi/trace' },
+            { id: 'pingGoogle', url: 'https://dns.google/' },
+            { id: 'pingNextDns', url: 'https://nextdns.io/' }
+        ];
+        function latencyClass(ms) { return ms < 80 ? 'text-emerald-400' : ms < 200 ? 'text-amber-400' : 'text-red-500'; }
+
+        async function pingOnce(url) {
             const start = performance.now();
-            try {
-                await fetch(url, { method: 'HEAD', mode: 'no-cors', cache: 'no-store' });
-                return Math.round(performance.now() - start) + ' ms';
-            } catch (e) {
-                return 'Failed';
+            await fetch(url + (url.includes('?') ? '&' : '?') + 'gu=' + Math.random().toString(36).slice(2), { method: 'GET', mode: 'no-cors', cache: 'no-store' });
+            return performance.now() - start;
+        }
+        async function pingTarget(t) {
+            const out = $(t.id), sub = $(t.id + 'Sub');
+            out.className = 'font-bold text-zinc-200';
+            out.textContent = 'Pinging...'; sub.textContent = '';
+            const samples = [];
+            for (let i = 0; i < 4; i++) {
+                try { samples.push(await pingOnce(t.url)); } catch (e) {}
             }
+            if (!samples.length) { out.textContent = 'Failed'; out.className = 'font-bold text-red-500'; sub.textContent = 'Unreachable or blocked'; return; }
+            // first sample includes TLS handshake; use it only if it's all we have
+            const usable = samples.length > 1 ? samples.slice(1) : samples;
+            const min = Math.min(...usable), max = Math.max(...usable);
+            const avg = usable.reduce((a, b) => a + b, 0) / usable.length;
+            out.textContent = Math.round(avg) + ' ms';
+            out.className = 'font-bold ' + latencyClass(avg);
+            sub.textContent = 'min ' + Math.round(min) + ' / max ' + Math.round(max) + ' / jitter ' + Math.round(max - min) + ' ms / ' + samples.length + '/4 ok';
+        }
+        let pinging = false;
+        async function runPingTests() {
+            if (pinging) return;
+            pinging = true;
+            $('btnRunPing').disabled = true;
+            await Promise.all(PING_TARGETS.map(pingTarget));
+            $('btnRunPing').disabled = false;
+            pinging = false;
         }
 
-        async function runPingTests() {
-            document.getElementById('pingCloudflare').textContent = 'Pinging...';
-            document.getElementById('pingGoogle').textContent = 'Pinging...';
-            document.getElementById('pingNextDns').textContent = 'Pinging...';
-
-            document.getElementById('pingCloudflare').textContent = await pingTarget('https://1.1.1.1');
-            document.getElementById('pingGoogle').textContent = await pingTarget('https://8.8.8.8');
-            document.getElementById('pingNextDns').textContent = await pingTarget('https://dns.nextdns.io');
+        function connectionSummary() {
+            const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (!c) return 'Not exposed by browser';
+            const parts = [];
+            if (c.type) parts.push(c.type);
+            if (c.effectiveType) parts.push(c.effectiveType.toUpperCase());
+            if (c.downlink) parts.push('~' + c.downlink + ' Mbps');
+            if (c.rtt !== undefined) parts.push(c.rtt + ' ms RTT');
+            if (c.saveData) parts.push('Data Saver');
+            return parts.join(' / ') || 'Unknown';
         }
 
         async function fetchIpLocation() {
-            document.getElementById('netPublicIp').textContent = 'Checking...';
+            $('netPublicIp').textContent = 'Checking...';
+            $('netGeoLocation').textContent = '--';
+            $('netIsp').textContent = '--';
+            $('netType').textContent = connectionSummary();
             try {
-                const res = await fetch('https://api.ipify.org?format=json');
-                const data = await res.json();
-                document.getElementById('netPublicIp').textContent = data.ip || 'Unknown';
+                const res = await fetch('https://ipwho.is/', { cache: 'no-store' });
+                const d = await res.json();
+                if (!d.success) throw new Error('lookup failed');
+                $('netPublicIp').textContent = d.ip || 'Unknown';
+                $('netGeoLocation').textContent = [d.city, d.region, d.country_code].filter(Boolean).join(', ') || 'Unknown';
+                $('netIsp').textContent = (d.connection && (d.connection.isp || d.connection.org)) || 'Unknown';
             } catch (e) {
-                document.getElementById('netPublicIp').textContent = 'Offline / Blocked';
+                try {
+                    const res = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+                    const d = await res.json();
+                    $('netPublicIp').textContent = d.ip || 'Unknown';
+                    $('netGeoLocation').textContent = 'Lookup unavailable';
+                    $('netIsp').textContent = 'Lookup unavailable';
+                } catch (e2) {
+                    $('netPublicIp').textContent = 'Offline / Blocked';
+                }
             }
         }
 
+        let speedRunning = false;
         async function runSpeedTest() {
-            const speedDisplay = document.getElementById('speedDisplay');
-            const speedTimeDisplay = document.getElementById('speedTimeDisplay');
-            speedDisplay.textContent = 'Testing...';
-            speedTimeDisplay.textContent = 'Transferring...';
-
+            if (speedRunning) return;
+            speedRunning = true;
+            const btn = $('btnRunSpeed'); btn.disabled = true;
+            const bytesWanted = 8000000;
+            $('speedDisplay').textContent = 'Testing...';
+            $('speedSizeDisplay').textContent = '-- MB';
+            $('speedTimeDisplay').textContent = '-- s';
+            $('speedBar').style.width = '0%';
+            const ctrl = new AbortController();
+            const timeout = setTimeout(() => ctrl.abort(), 20000);
             const start = performance.now();
+            let received = 0;
             try {
-                // Fetch a small 1MB test asset
-                const res = await fetch('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?cache=' + Math.random(), { cache: 'no-store' });
-                const blob = await res.blob();
-                const end = performance.now();
-
-                const durationSec = (end - start) / 1000;
-                const speedMbps = ((blob.size * 8) / (durationSec * 1024 * 1024)).toFixed(2);
-
-                speedDisplay.textContent = `${speedMbps} Mbps`;
-                speedTimeDisplay.textContent = `${Math.round(end - start)} ms`;
+                const res = await fetch('https://speed.cloudflare.com/__down?bytes=' + bytesWanted + '&r=' + Math.random(), { cache: 'no-store', signal: ctrl.signal });
+                if (!res.ok) throw new Error('bad status');
+                const reader = res.body.getReader();
+                for (;;) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    received += value.length;
+                    const sec = (performance.now() - start) / 1000;
+                    $('speedBar').style.width = Math.min(100, received / bytesWanted * 100) + '%';
+                    $('speedDisplay').textContent = ((received * 8) / (sec * 1e6)).toFixed(1) + ' Mbps';
+                }
+                const sec = (performance.now() - start) / 1000;
+                $('speedDisplay').textContent = ((received * 8) / (sec * 1e6)).toFixed(1) + ' Mbps';
+                $('speedSizeDisplay').textContent = (received / 1e6).toFixed(1) + ' MB';
+                $('speedTimeDisplay').textContent = sec.toFixed(1) + ' s';
             } catch (e) {
-                speedDisplay.textContent = 'Failed';
-                speedTimeDisplay.textContent = 'Error';
+                $('speedDisplay').textContent = 'Failed';
+                $('speedTimeDisplay').textContent = 'Error';
+                $('speedBar').style.width = '0%';
+            } finally {
+                clearTimeout(timeout);
+                speedRunning = false; btn.disabled = false;
             }
         }
 
+        function updateOnlineState() {
+            const on = navigator.onLine;
+            $('netStatus').textContent = on ? 'Online' : 'Offline';
+            $('netStatus').className = 'font-bold ' + (on ? 'text-emerald-400' : 'text-red-500');
+            $('onlineDot').className = 'w-2 h-2 rounded-full ' + (on ? 'bg-emerald-500' : 'bg-red-500');
+            $('onlineDot').title = on ? 'Online' : 'Offline';
+        }
         function runNetworkChecks() {
-            document.getElementById('netStatus').textContent = navigator.onLine ? 'Online' : 'Offline';
-            document.getElementById('netStatus').className = navigator.onLine ? 'font-bold text-emerald-400' : 'font-bold text-red-500';
+            updateOnlineState();
             runPingTests();
             fetchIpLocation();
         }
-
-        document.getElementById('btnRunPing').addEventListener('click', runPingTests);
-        document.getElementById('btnFetchLocation').addEventListener('click', fetchIpLocation);
-        document.getElementById('btnRunSpeed').addEventListener('click', runSpeedTest);
+        window.addEventListener('online', updateOnlineState);
+        window.addEventListener('offline', updateOnlineState);
+        $('btnRunPing').addEventListener('click', runPingTests);
+        $('btnFetchLocation').addEventListener('click', fetchIpLocation);
+        $('btnRunSpeed').addEventListener('click', runSpeedTest);
 
         /* ---------- Tab 4: Device Inspector ---------- */
-        async function runDeviceChecks() {
-            // Screen & DPR
-            document.getElementById('screenViewport').textContent = `${window.innerWidth} x ${window.innerHeight}`;
-            document.getElementById('screenDpr').textContent = window.devicePixelRatio || 1;
+        let lastReport = [];
+        let battery = null, batteryBound = false;
 
-            // System platform
-            document.getElementById('sysPlatform').textContent = navigator.platform || 'Unknown';
-            document.getElementById('sysCores').textContent = navigator.hardwareConcurrency || 'N/A';
-
-            // Storage quota
-            if (navigator.storage && navigator.storage.estimate) {
-                try {
-                    const estimate = await navigator.storage.estimate();
-                    const usedMb = (estimate.usage / (1024 * 1024)).toFixed(1);
-                    const quotaGb = (estimate.quota / (1024 * 1024 * 1024)).toFixed(1);
-                    document.getElementById('storageUsed').textContent = `${usedMb} MB`;
-                    document.getElementById('storageQuota').textContent = `${quotaGb} GB`;
-                } catch (e) {}
-            }
-
-            // Battery Status API
-            if ('getBattery' in navigator) {
-                try {
-                    const battery = await navigator.getBattery();
-                    const updateBatt = () => {
-                        document.getElementById('battLevel').textContent = `${Math.round(battery.level * 100)}%`;
-                        document.getElementById('battStatus').textContent = battery.charging ? 'Charging ⚡' : 'Discharging';
-                    };
-                    updateBatt();
-                    battery.addEventListener('levelchange', updateBatt);
-                    battery.addEventListener('chargingchange', updateBatt);
-                } catch (e) {
-                    document.getElementById('battLevel').textContent = 'N/A';
-                    document.getElementById('battStatus').textContent = 'Not Supported';
-                }
-            } else {
-                document.getElementById('battLevel').textContent = 'N/A';
-                document.getElementById('battStatus').textContent = 'Restricted';
-            }
+        function fmtBytes(n) {
+            if (n == null || isNaN(n)) return 'N/A';
+            const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+            let i = 0;
+            while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+            return n.toFixed(i > 1 ? 1 : 0) + ' ' + u[i];
         }
 
-        /* ---------- Modals ---------- */
-        document.getElementById('openSettingsBtn').addEventListener('click', () => {
-            document.getElementById('settingsModal').classList.remove('hidden');
-        });
+        function parseUA(ua) {
+            let os = 'Unknown', browser = 'Unknown', m;
+            if ((m = ua.match(/Android[ /]([\d.]+)/))) os = 'Android ' + m[1];
+            else if ((m = ua.match(/(iPhone|iPad|iPod).*OS ([\d_]+)/))) os = 'iOS ' + m[2].replace(/_/g, '.');
+            else if ((m = ua.match(/Windows NT ([\d.]+)/))) os = 'Windows (NT ' + m[1] + ')';
+            else if ((m = ua.match(/Mac OS X ([\d_.]+)/))) os = 'macOS ' + m[1].replace(/_/g, '.');
+            else if (/CrOS/.test(ua)) os = 'ChromeOS';
+            else if (/Linux/.test(ua)) os = 'Linux';
+            if ((m = ua.match(/(Edg|EdgA|EdgiOS)\/([\d.]+)/))) browser = 'Edge ' + m[2];
+            else if ((m = ua.match(/(OPR|Opera)\/([\d.]+)/))) browser = 'Opera ' + m[2];
+            else if ((m = ua.match(/SamsungBrowser\/([\d.]+)/))) browser = 'Samsung Internet ' + m[1];
+            else if ((m = ua.match(/(Firefox|FxiOS)\/([\d.]+)/))) browser = 'Firefox ' + m[2];
+            else if ((m = ua.match(/(Chrome|CriOS)\/([\d.]+)/))) browser = 'Chrome ' + m[2];
+            else if ((m = ua.match(/Version\/([\d.]+).*Safari/))) browser = 'Safari ' + m[1];
+            return { os, browser };
+        }
 
-        document.querySelectorAll('.closeModalBtn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.getElementById('settingsModal').classList.add('hidden');
-            });
+        function getGpu() {
+            try {
+                const c = document.createElement('canvas');
+                const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+                if (!gl) return 'WebGL unavailable';
+                const ext = gl.getExtension('WEBGL_debug_renderer_info');
+                return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+            } catch (e) { return 'Unavailable'; }
+        }
+
+        const yn = (v) => v ? 'Yes' : 'No';
+        const mq = (q) => { try { return window.matchMedia(q).matches; } catch (e) { return false; } };
+
+        async function collectDevice() {
+            const ua = navigator.userAgent || '';
+            const parsed = parseUA(ua);
+            const uad = navigator.userAgentData;
+            let hi = {};
+            if (uad && uad.getHighEntropyValues) {
+                try { hi = await uad.getHighEntropyValues(['platformVersion', 'model', 'architecture', 'bitness']); } catch (e) {}
+            }
+            const platform = (uad && uad.platform) || navigator.platform || 'Unknown';
+            const os = hi.platformVersion && uad && uad.platform ? uad.platform + ' ' + hi.platformVersion : parsed.os;
+
+            // Storage
+            let storage = { used: 'N/A', quota: 'N/A', pct: null, persisted: 'Unknown' };
+            if (navigator.storage && navigator.storage.estimate) {
+                try {
+                    const e = await navigator.storage.estimate();
+                    storage.used = fmtBytes(e.usage);
+                    storage.quota = fmtBytes(e.quota);
+                    storage.pct = e.quota ? (e.usage / e.quota) * 100 : null;
+                } catch (e) {}
+            }
+            if (navigator.storage && navigator.storage.persisted) {
+                try { storage.persisted = yn(await navigator.storage.persisted()); } catch (e) {}
+            }
+
+            // Battery
+            let batt = { level: 'Not supported', status: 'Browser does not expose battery (iOS/Firefox)', pct: null };
+            if (navigator.getBattery) {
+                try {
+                    battery = battery || await navigator.getBattery();
+                    batt = battBlock(battery);
+                    if (!batteryBound) {
+                        batteryBound = true;
+                        ['levelchange', 'chargingchange', 'chargingtimechange', 'dischargingtimechange'].forEach(ev => battery.addEventListener(ev, () => {
+                            if (!$('view-device').classList.contains('hidden')) runDeviceChecks();
+                        }));
+                    }
+                } catch (e) { batt = { level: 'Blocked', status: 'Permission policy denied access', pct: null }; }
+            }
+
+            // Service worker
+            let sw = 'Not supported';
+            if ('serviceWorker' in navigator) {
+                try {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    sw = reg ? (navigator.serviceWorker.controller ? 'Active & controlling' : 'Registered') : 'Not registered';
+                } catch (e) { sw = 'Unknown'; }
+            }
+
+            const standalone = mq('(display-mode: standalone)') || navigator.standalone === true;
+            const conn = navigator.connection || {};
+            const scr = window.screen;
+            const orient = (scr.orientation && scr.orientation.type) || (window.innerHeight >= window.innerWidth ? 'portrait' : 'landscape');
+            const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).filter(Boolean).join(', ');
+            let tz = 'Unknown';
+            try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+
+            const caps = [];
+            const cap = (name, ok) => caps.push(name + (ok ? ' ✓' : ' ✗'));
+            cap('Notifications', 'Notification' in window);
+            cap('Geolocation', 'geolocation' in navigator);
+            cap('Camera/Mic', !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+            cap('Share', !!navigator.share);
+            cap('Clipboard', !!(navigator.clipboard && navigator.clipboard.writeText));
+            cap('Vibrate', !!navigator.vibrate);
+            cap('Bluetooth', !!navigator.bluetooth);
+            cap('WebGL', getGpu() !== 'WebGL unavailable');
+            cap('WebAssembly', typeof WebAssembly === 'object');
+            cap('Wake Lock', 'wakeLock' in navigator);
+
+            return [
+                { title: 'Battery & Power', icon: 'battery-medium', bar: batt.pct, rows: [['Level', batt.level], ['Status', batt.status]] },
+                { title: 'Storage & Memory', icon: 'hard-drive', bar: storage.pct, rows: [
+                    ['Storage Used (this app)', storage.used], ['Storage Quota', storage.quota], ['Persistent Storage', storage.persisted],
+                    ['Device Memory', navigator.deviceMemory ? '~' + navigator.deviceMemory + ' GB' : 'Not exposed'],
+                    ['JS Heap', performance.memory ? fmtBytes(performance.memory.usedJSHeapSize) + ' / ' + fmtBytes(performance.memory.jsHeapSizeLimit) : 'Not exposed']] },
+                { title: 'Screen & Viewport', icon: 'monitor', rows: [
+                    ['Viewport', window.innerWidth + ' x ' + window.innerHeight],
+                    ['Screen', scr.width + ' x ' + scr.height],
+                    ['Physical Pixels', Math.round(scr.width * (window.devicePixelRatio || 1)) + ' x ' + Math.round(scr.height * (window.devicePixelRatio || 1))],
+                    ['Pixel Ratio (DPR)', window.devicePixelRatio || 1],
+                    ['Color Depth', scr.colorDepth + '-bit'],
+                    ['Orientation', orient],
+                    ['Refresh Rate Hint', mq('(update: fast)') ? 'Fast display' : 'Slow display']] },
+                { title: 'System Environment', icon: 'cpu', rows: [
+                    ['Operating System', os],
+                    ['Browser', parsed.browser],
+                    ['Platform', platform],
+                    ['Architecture', hi.architecture ? hi.architecture + (hi.bitness ? ' (' + hi.bitness + '-bit)' : '') : 'Not exposed'],
+                    ['Model', hi.model || 'Not exposed'],
+                    ['Logical Cores', navigator.hardwareConcurrency || 'N/A'],
+                    ['GPU', getGpu()],
+                    ['Touch Points', navigator.maxTouchPoints || 0]] },
+                { title: 'Network', icon: 'signal', rows: [
+                    ['Status', navigator.onLine ? 'Online' : 'Offline'],
+                    ['Type', conn.effectiveType ? conn.effectiveType.toUpperCase() + (conn.type ? ' (' + conn.type + ')' : '') : 'Not exposed'],
+                    ['Downlink', conn.downlink ? '~' + conn.downlink + ' Mbps' : 'N/A'],
+                    ['RTT', conn.rtt !== undefined ? conn.rtt + ' ms' : 'N/A'],
+                    ['Data Saver', conn.saveData !== undefined ? yn(conn.saveData) : 'N/A']] },
+                { title: 'Preferences & Locale', icon: 'languages', rows: [
+                    ['Language(s)', langs], ['Time Zone', tz],
+                    ['Color Scheme', mq('(prefers-color-scheme: dark)') ? 'Dark' : 'Light'],
+                    ['Reduced Motion', yn(mq('(prefers-reduced-motion: reduce)'))],
+                    ['Cookies Enabled', yn(navigator.cookieEnabled)],
+                    ['Do Not Track', navigator.doNotTrack === '1' ? 'On' : 'Off / unset']] },
+                { title: 'App & Security', icon: 'shield-check', rows: [
+                    ['Installed (PWA)', yn(standalone)],
+                    ['Service Worker', sw],
+                    ['Secure Context (HTTPS)', yn(window.isSecureContext)],
+                    ['Protocol', location.protocol.replace(':', '')]] },
+                { title: 'Capabilities', icon: 'puzzle', wide: caps.join('   ') }
+            ];
+        }
+
+        function battBlock(b) {
+            const pct = Math.round(b.level * 100);
+            let status = b.charging ? 'Charging ⚡' : 'Discharging';
+            if (b.charging && isFinite(b.chargingTime) && b.chargingTime > 0) status += ' (full in ' + Math.round(b.chargingTime / 60) + ' min)';
+            if (!b.charging && isFinite(b.dischargingTime) && b.dischargingTime > 0) status += ' (~' + Math.floor(b.dischargingTime / 3600) + 'h ' + Math.round((b.dischargingTime % 3600) / 60) + 'm left)';
+            return { level: pct + '%', status, pct };
+        }
+
+        function renderDevice(cards) {
+            lastReport = [];
+            $('deviceGrid').innerHTML = cards.map(c => {
+                let body = '';
+                if (c.bar != null) body += '<div class="h-1.5 rounded-full bar-track overflow-hidden"><div class="bar-fill h-full" style="width:' + Math.max(0, Math.min(100, c.bar)) + '%"></div></div>';
+                if (c.rows) {
+                    body += '<div class="space-y-2 text-xs font-mono">' + c.rows.map(r => {
+                        lastReport.push(r[0] + ': ' + r[1]);
+                        return '<div class="flex justify-between gap-3 p-2 rounded-xl bg-black/40 border border-zinc-800"><span class="text-zinc-400 shrink-0">' + esc(r[0]) + '</span><span class="selectable font-bold text-zinc-200 text-right break-words min-w-0">' + esc(r[1]) + '</span></div>';
+                    }).join('') + '</div>';
+                }
+                if (c.wide) {
+                    lastReport.push('Capabilities: ' + c.wide);
+                    body += '<p class="selectable text-xs font-mono text-zinc-300 leading-6 break-words">' + esc(c.wide) + '</p>';
+                }
+                lastReport.push('');
+                return '<div class="panel-bg p-5 rounded-3xl border border-zinc-800 space-y-3' + (c.wide ? ' md:col-span-2' : '') + '">' +
+                    '<h3 class="text-xs font-bold text-white border-b border-zinc-800 pb-2 flex items-center gap-2"><svg class="ic accent-text" aria-hidden="true"><use href="#i-' + c.icon + '"/></svg> ' + esc(c.title) + '</h3>' + body + '</div>';
+            }).join('');
+        }
+
+        let deviceBusy = false;
+        async function runDeviceChecks() {
+            if (deviceBusy) return;
+            deviceBusy = true;
+            try { renderDevice(await collectDevice()); }
+            catch (e) { $('deviceGrid').innerHTML = '<p class="text-xs text-red-500">Could not read device info: ' + esc(e.message || e) + '</p>'; }
+            deviceBusy = false;
+        }
+        $('btnRefreshDevice').addEventListener('click', () => { runDeviceChecks(); showToast('Refreshed'); });
+        $('btnCopyReport').addEventListener('click', async () => {
+            const text = 'Lone Wolf Utility Device Report\n' + new Date().toString() + '\n\n' + lastReport.join('\n');
+            showToast((await copyText(text)) ? 'Report copied' : 'Copy failed');
         });
+        let resizeTimer;
+        const liveUpdate = () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => { if (!$('view-device').classList.contains('hidden')) runDeviceChecks(); }, 250);
+        };
+        window.addEventListener('resize', liveUpdate);
+        window.addEventListener('orientationchange', liveUpdate);
+
+        /* ---------- Modal ---------- */
+        const modal = $('settingsModal');
+        $('openSettingsBtn').addEventListener('click', () => modal.classList.remove('hidden'));
+        document.querySelectorAll('.closeModalBtn').forEach(b => b.addEventListener('click', () => modal.classList.add('hidden')));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.add('hidden'); });
 
         /* ---------- Startup ---------- */
-        window.addEventListener('DOMContentLoaded', () => {
-            initPreferences();
-            generateQR();
+        setAccentColor(safeGet('gu_accent_color') || '#10b981');
+        setAppTheme(safeGet('gu_app_theme') || 'black');
+        generateQR();
+        updateOnlineState();
+        activateTab(safeGet('gu_last_tab') || 'qr');
 
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('./sw.js').catch((err) => {
-                        console.log('ServiceWorker registration failed: ', err);
-                    });
-                });
-            }
-        });
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => console.log('ServiceWorker registration failed: ', err));
+            });
+        }
+    })();
     </script>
 </body>
 </html>

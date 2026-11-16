@@ -1,4 +1,4 @@
-const CACHE_NAME = 'grizzly-utility-v1';
+const CACHE_NAME = 'lonewolf-utility-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

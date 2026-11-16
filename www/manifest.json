@@ -1,6 +1,6 @@
 {{
-  "name": "Grizzly Utility",
-  "short_name": "Grizzly Util",
+  "name": "Lone Wolf Utility",
+  "short_name": "Lone Wolf",
   "description": "System, Network, QR & Privacy Toolkit by REAPER-357",
   "start_url": "./index.html",
   "display": "standalone",

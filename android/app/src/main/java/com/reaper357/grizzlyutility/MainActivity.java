@@ -1,4 +1,4 @@
-package com.reaper357.grizzlyutility;
+package com.reaper357.lonewolf;
 
 import com.getcapacitor.BridgeActivity;
 
