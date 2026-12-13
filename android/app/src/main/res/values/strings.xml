@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Lone Wolf</string>
-    <string name="title_activity_main">Lone Wolf Utility</string>
-    <string name="package_name">com.reaper357.lonewolf</string>
-    <string name="custom_url_scheme">com.reaper357.lonewolf</string>
-</resources>
